@@ -31,5 +31,16 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withEnv(["KUBECONFIG=/var/jenkins_home/kube/config"]) {
+                    sh '''
+                        kubectl set image deployment/webapp webapp=idrissakeitaa/webapp:${BUILD_NUMBER} -n default
+                        kubectl rollout status deployment/webapp -n default
+                    '''
+                }
+            }
+        }
     }
 }
